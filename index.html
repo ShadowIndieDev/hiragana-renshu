@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#fff6e4">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>ひらがな れんしゅう</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&display=swap">
+<link rel="stylesheet" href="style.css?v=0.4">
+</head>
+<body>
+<header class="bar">
+    <button id="home-btn" class="bar-btn" hidden>← もどる</button>
+    <div class="brand">ひらがな れんしゅう</div>
+    <div class="bar-right">
+        <button id="voice-btn" class="bar-btn" aria-pressed="true">🔊 こえ</button>
+        <button id="settings-btn" class="bar-btn">設定</button>
+    </div>
+</header>
+
+<main id="home" class="screen">
+    <h1 class="home-title">なにを する？</h1>
+    <div class="menu">
+        <button class="menu-card card-a" data-mode="first">
+            <span class="menu-pic">🐜</span>
+            <b>はじめの もじ</b>
+            <span>えを みて えらぶ</span>
+        </button>
+        <button class="menu-card card-b" data-mode="word">
+            <span class="menu-pic">あ り</span>
+            <b>ことばを つくる</b>
+            <span>もじを ならべる</span>
+        </button>
+        <button class="menu-card card-c" data-mode="trace">
+            <span class="menu-pic">✏️</span>
+            <b>なぞりがき</b>
+            <span>ゆびで なぞる</span>
+        </button>
+    </div>
+    <p id="home-note" class="home-note"></p>
+</main>
+
+<main id="play" class="screen" hidden>
+    <div class="progress" id="progress"></div>
+
+    <section id="q-first" class="q" hidden>
+        <p class="ask">はじめの もじは どれ？</p>
+        <div class="q-top">
+            <button class="pic" id="first-pic" aria-label="もういちど きく"></button>
+            <div class="word-line" id="first-word"></div>
+        </div>
+        <div class="choices" id="first-choices"></div>
+    </section>
+
+    <section id="q-word" class="q" hidden>
+        <p class="ask" id="word-ask">もじを ならべて ことばを つくろう</p>
+        <div class="q-top">
+            <button class="pic" id="word-pic" aria-label="もういちど きく"></button>
+            <div class="slots" id="word-slots"></div>
+        </div>
+        <div class="choices" id="word-tiles"></div>
+        <input id="word-input" class="word-input" type="text" inputmode="kana" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここに うつ" hidden>
+    </section>
+
+    <section id="q-trace" class="q" hidden>
+        <p class="ask">まるい しるしから じゅんばんに なぞろう</p>
+        <div class="trace-wrap">
+            <div class="trace-side">
+                <button class="pic small" id="trace-pic" aria-label="もういちど きく"></button>
+                <div class="word-line small" id="trace-word"></div>
+            </div>
+            <div class="trace-box" id="trace-box">
+                <canvas id="trace-guide"></canvas>
+                <canvas id="trace-ink"></canvas>
+            </div>
+            <div class="trace-side">
+                <button class="big-btn sub" id="trace-clear">けす</button>
+                <button class="big-btn sub" id="trace-demo">おてほん</button>
+            </div>
+        </div>
+    </section>
+
+    <div id="message" class="message" role="status" aria-live="polite"></div>
+    <button id="next-btn" class="big-btn next" hidden>つぎへ ▶</button>
+</main>
+
+<main id="finish" class="screen" hidden>
+    <div class="finish-stars" id="finish-stars"></div>
+    <h1 class="finish-title">できました！</h1>
+    <p class="finish-sub">さいごまで がんばったね</p>
+    <div class="finish-btns">
+        <button class="big-btn" id="again-btn">もういちど</button>
+        <button class="big-btn sub" id="finish-home">ほかのを えらぶ</button>
+    </div>
+</main>
+
+<main id="settings" class="screen settings" hidden>
+    <h2>設定（先生用）</h2>
+    <p class="note">設定は、この端末だけに保存されます。</p>
+
+    <h3>れんしゅうする文字</h3>
+    <div class="set-row">
+        <button class="mini" id="kana-all">ぜんぶ えらぶ</button>
+        <button class="mini" id="kana-none">ぜんぶ はずす</button>
+    </div>
+    <div id="kana-grid" class="kana-grid"></div>
+    <p class="note">色の付いた文字が出ます。左の「○行」を押すと、その行をまとめて切り替えます。「を」「ん」は、なぞりがきだけに出ます。</p>
+
+    <h3>1回の問題数</h3>
+    <div class="seg" id="set-count" data-key="count">
+        <button data-v="3">3問</button><button data-v="5">5問</button><button data-v="8">8問</button><button data-v="10">10問</button>
+    </div>
+
+    <h3>はじめの もじ：えらぶ数</h3>
+    <div class="seg" data-key="choices">
+        <button data-v="2">2つ</button><button data-v="3">3つ</button><button data-v="4">4つ</button>
+    </div>
+
+    <h3>ことばを つくる：やりかた</h3>
+    <div class="seg" data-key="wordMode">
+        <button data-v="touch">タッチで ならべる</button><button data-v="type">キーボードで うつ</button>
+    </div>
+    <h3>ことばを つくる：よぶんな文字</h3>
+    <div class="seg" data-key="extra">
+        <button data-v="0">なし</button><button data-v="1">1つ</button><button data-v="2">2つ</button>
+    </div>
+    <h3>ことばを つくる：みほん</h3>
+    <div class="seg" data-key="model">
+        <button data-v="on">うすく 見せる</button><button data-v="off">見せない</button>
+    </div>
+
+    <h3>なぞりがき：できたの きじゅん</h3>
+    <div class="seg" data-key="traceLevel">
+        <button data-v="easy">やさしい</button><button data-v="normal">ふつう</button>
+    </div>
+
+    <h3>出す順番</h3>
+    <div class="seg" data-key="order">
+        <button data-v="random">ばらばら</button><button data-v="kana">あいうえお順</button>
+    </div>
+
+    <h3>この教材について</h3>
+    <p class="note">書き順の線は、KanjiVG（https://kanjivg.tagaini.net/ 、Ulrich Apel 氏、CC BY-SA 3.0）のデータを使っています。絵と音声は、生成AI（Google Gemini）で作りました。</p>
+</main>
+
+<script src="data.js?v=0.4"></script>
+<script src="assets.js?v=0.4"></script>
+<script src="strokes.js?v=0.4"></script>
+<script src="app.js?v=0.4"></script>
+</body>
+</html>
